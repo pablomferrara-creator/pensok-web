@@ -180,6 +180,8 @@ caamano = dict(
     wa="5491123932702", wa_display="11 2393-2702",
     wa_text="Hola Pensok Caamaño, quiero consultar por productos para mi pileta",
     wa_item="Hola Pensok Caamaño, quiero consultar por {}",
+    gtag="AW-18546391311",
+    conv="AW-18546391311/V4rQCIubr8IdEI_yzYtF",
     hero="caamano_hero.jpg",
     tag="Villa Rosa · Pilar · Del Viso · Manzanares",
     h1="Todo para tu pileta en <span>Villa Rosa</span>",
