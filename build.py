@@ -280,6 +280,7 @@ CLIMA = dict(
 CLIMA_CSS = """
 .hero-c{background:linear-gradient(120deg,#082A5E 0%,#0B3474 60%,#0E4A8F 100%)}
 .hero-c::before{display:none}
+.btn-nav{background:var(--navy);color:#fff}.btn-light{background:#fff;color:var(--navy)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .opt{background:#fff;border:1px solid #E3EAF2;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px}
 .opt h3{font-size:20px;font-weight:900;color:var(--navy)}
@@ -299,12 +300,12 @@ table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:14px
 form.f{background:#fff;border:1px solid #E3EAF2;border-radius:16px;padding:24px;display:grid;gap:14px;max-width:640px}
 .f label{font-weight:800;font-size:14px;color:var(--navy);display:grid;gap:6px}
 .f input,.f select,.f textarea{font:inherit;font-size:16px;padding:12px 14px;border:1px solid #C9D5E3;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
-.f .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end}
 .f .err{color:#B3261E;font-size:14px;display:none}
 .f .alt{font-size:14px;color:var(--muted);text-align:center}.f .alt a{color:#128C4A;font-weight:800}
 details{background:#fff;border:1px solid #E3EAF2;border-radius:12px;padding:16px 18px;margin-bottom:10px}
 summary{font-weight:800;color:var(--navy);cursor:pointer}details p{color:var(--muted);font-size:15px;margin-top:8px}
-@media(max-width:600px){.f .row{grid-template-columns:1fr}}
+
 """
 
 CLIMA_OPTS = [
@@ -319,7 +320,7 @@ CLIMA_OPTS = [
 CLIMA_FAQ = [
     ("¿Sirve para mi pileta?", "Sí: se instala en piletas de fibra, hormigón o lona. Consultanos si podés usar la bomba y el filtro que ya tenés."),
     ("¿Hace falta una visita?", "En 9 de cada 10 casos no: con las medidas y unas fotos te pasamos el presupuesto el mismo día."),
-    ("¿Cuánto tarda la instalación?", "Entre 7 y 10 días desde que confirmás con la seña del 50%."),
+    ("¿Cuánto tarda la instalación?", "La instalación lleva medio día. La fecha se coordina dentro de los 7 a 10 días desde que confirmás con la seña del 50%."),
     ("¿Qué garantía tiene?", "2 años de garantía de fábrica."),
     ("¿De qué depende el precio final?", "De las medidas de la pileta y de la potencia que necesite."),
 ]
@@ -346,12 +347,10 @@ def clima_page():
         f"var WA='{c['wa']}';"
         "function wa(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t+'\\n(Ref. '+window.REF+')')}"
         "function elegir(t){var s=document.getElementById('sistema');if(s)s.value=t}"
-        "function directo(a){a.href=wa('Hola Pensok, quiero consultar por climatización de pileta');"
-        "try{gtag('event','click_whatsapp_directo',{local:'climatizacion',ref:window.REF})}catch(e){}}"
-        "function enviar(ev){ev.preventDefault();var f=ev.target,g=function(n){return f.elements[n].value.trim()};"
-        "var n=g('nombre'),s=g('sistema'),l=g('localidad'),m=g('medidas'),k=g('comentarios');"
-        "var e=document.getElementById('err');if(!n||!l||!m){e.style.display='block';return false}e.style.display='none';"
-        "var t='Hola Pensok, quiero presupuesto de climatización.\\nNombre: '+n+'\\nSistema: '+s+'\\nLocalidad: '+l+'\\nMedidas: '+m+(k?'\\nComentarios: '+k:'');"
+                "function enviar(ev){ev.preventDefault();var f=ev.target,g=function(n){return f.elements[n].value.trim()};"
+        "var n=g('nombre'),s=g('sistema'),l=g('localidad'),la=g('largo'),an=g('ancho'),pr=g('prof'),k=g('comentarios');"
+        "var e=document.getElementById('err');if(!n||!l||!la||!an||!pr){e.style.display='block';return false}e.style.display='none';"
+        "var t='Hola Pensok, quiero presupuesto de climatización.\\nNombre: '+n+'\\nSistema: '+s+'\\nLocalidad: '+l+'\\nMedidas: '+la+' x '+an+' m, profundidad media '+pr+' m'+(k?'\\nComentarios: '+k:'');"
         "try{if(window.CONV)gtag('event','conversion',{send_to:window.CONV});gtag('event','formulario_climatizacion',{ref:window.REF})}catch(x){}"
         "setTimeout(function(){location.href=wa(t)},250);return false}"
         "</script>")
@@ -372,7 +371,7 @@ def clima_page():
 <body>
 <header><div class="wrap nav">
 <img src="/img/logo-pensok.png" alt="Pensok">
-<a class="btn btn-wa" href="#consulta">{wa_ic}<span>Pedir presupuesto</span></a>
+<a class="btn btn-nav" href="#consulta">Pedir presupuesto</a>
 </div></header>
 
 <section class="hero hero-c"><div class="wrap">
@@ -380,10 +379,10 @@ def clima_page():
 <h1>Pileta climatizada <span>desde octubre hasta abril</span></h1>
 <p>Bomba de calor, solar o caldera a gas. Mandanos las medidas y te pasamos el presupuesto el mismo día por WhatsApp.</p>
 <div class="hero-btns">
-<a class="btn btn-wa" href="#consulta">{wa_ic} Pedir presupuesto</a>
+<a class="btn btn-light" href="#consulta">Pedir presupuesto</a>
 <a class="btn btn-ghost" href="#opciones">Ver opciones</a>
 </div>
-<div class="facts"><div><strong>Hasta 36 °C</strong>con bomba de calor</div><div><strong>7 a 10 días</strong>de instalación</div><div><strong>2 años</strong>de garantía</div></div>
+<div class="facts"><div><strong>Hasta 36 °C</strong>con bomba de calor</div><div><strong>Medio día</strong>de instalación</div><div><strong>2 años</strong>de garantía</div></div>
 </div></section>
 
 <section id="opciones"><div class="wrap">
@@ -411,22 +410,21 @@ def clima_page():
 <div><h3>Consultás</h3><p>Nos mandás las medidas y la localidad por WhatsApp.</p></div>
 <div><h3>Presupuesto</h3><p>Te lo pasamos el mismo día, casi siempre sin visita.</p></div>
 <div><h3>Confirmás</h3><p>Con una seña del 50%.</p></div>
-<div><h3>Instalamos</h3><p>En 7 a 10 días, con 2 años de garantía.</p></div>
+<div><h3>Instalamos</h3><p>Coordinamos la fecha dentro de los 7 a 10 días y la instalación lleva medio día.</p></div>
 </div></div></section>
 
 <section id="consulta" class="bg"><div class="wrap">
 <div class="eyebrow">Presupuesto</div>
 <h2>Pedí tu presupuesto</h2>
-<p class="lead">Completá los datos y se abre WhatsApp con tu consulta lista para enviar.</p>
+<p class="lead">Con estos datos te pasamos el presupuesto el mismo día. Al enviar se abre WhatsApp con tu consulta lista.</p>
 <form class="f" onsubmit="return enviar(event)">
 <label>Nombre<input name="nombre" autocomplete="name" required></label>
 <label>Sistema<select name="sistema" id="sistema">{sel}<option selected>No sé, asesorame</option></select></label>
-<div class="row"><label>Localidad<input name="localidad" placeholder="Ej.: Pilar, Del Viso" required></label>
-<label>Medidas de la pileta<input name="medidas" placeholder="Ej.: 8 x 4 m" required></label></div>
+<label>Localidad<input name="localidad" placeholder="Ej.: Pilar, Del Viso" required></label>
+<div class="row3"><label>Largo (m)<input name="largo" inputmode="decimal" placeholder="Ej.: 8" required></label><label>Ancho (m)<input name="ancho" inputmode="decimal" placeholder="Ej.: 4" required></label><label>Prof. media (m)<input name="prof" inputmode="decimal" placeholder="Ej.: 1,4" required></label></div>
 <label>Comentarios (opcional)<textarea name="comentarios" rows="3"></textarea></label>
-<p class="err" id="err">Completá nombre, localidad y medidas.</p>
+<p class="err" id="err">Completá nombre, localidad y las tres medidas.</p>
 <button class="btn btn-wa" type="submit">{wa_ic} Enviar consulta por WhatsApp</button>
-<p class="alt">¿Preferís escribir directo? <a href="#" target="_blank" rel="noopener" onclick="directo(this)">WhatsApp {c['wa_display']}</a></p>
 </form>
 </div></section>
 
@@ -439,11 +437,10 @@ def clima_page():
 <section class="cta"><div class="wrap">
 <h2>¿Querés la pileta lista para el verano?</h2>
 <p>Pasá por el local de Pilar (Granadero Juan Mateo Gelves 1126) o pedí tu presupuesto online.</p>
-<a class="btn btn-wa" href="#consulta">{wa_ic} Pedir presupuesto</a>
+<a class="btn btn-light" href="#consulta">Completar el formulario</a>
 </div></section>
 
 <footer><div class="wrap"><span>Pensok · Granadero Juan Mateo Gelves 1126, Pilar</span><span>Instagram @pensok.piletas</span></div></footer>
-<a class="float" aria-label="Pedir presupuesto" href="#consulta">{WA_SVG}</a>
 </body>
 </html>
 """
