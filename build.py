@@ -265,8 +265,194 @@ a{display:block;background:#fff;border:1px solid #E3EAF2;border-radius:14px;padd
 <body><main><img src="/img/logo-pensok.png" alt="Pensok"><h1>Todo para tu pileta</h1><p>Elegí tu local más cercano</p>
 <div class="g"><a href="/temporada">Pensok Pilar<span>Granadero Juan Mateo Gelves 1126</span></a><a href="/caamano">Pensok Villa Rosa<span>Caamaño 914, Local 4</span></a></div></main></body></html>"""
 
+
+# ---------- Climatización (Pilar) ----------
+# Mide consultas reales: el mensaje de WhatsApp lleva una referencia según el origen
+#   ?o=b → "CB" (Búsqueda de Google) · ?o=d → "CD" (Demand Gen / YouTube)
+#   con gclid/gbraid/wbraid sin "o" → "CG" (otro anuncio de Google) · sin nada → "CW" (directo)
+# La conversión de Google Ads se dispara solo al enviar el formulario completo.
+CLIMA = dict(
+    wa="5491170645115", wa_display="11 7064-5115",
+    gtag="AW-16866458233",
+    conv="",  # send_to de "Consulta climatización - WhatsApp y formulario" (completar antes de publicar)
+)
+
+CLIMA_CSS = """
+.hero-c{background:linear-gradient(120deg,#082A5E 0%,#0B3474 60%,#0E4A8F 100%)}
+.hero-c::before{display:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.opt{background:#fff;border:1px solid #E3EAF2;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.opt h3{font-size:20px;font-weight:900;color:var(--navy)}
+.opt .price{font-size:15px;color:var(--muted)}.opt .price strong{display:block;font-size:26px;color:#128C4A;font-weight:900}
+.opt ul{list-style:none;font-size:14px;color:var(--muted);display:grid;gap:6px;flex-grow:1}
+.opt li::before{content:'✓ ';color:#128C4A;font-weight:900}
+.opt .btn{background:var(--navy);color:#fff}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px}
+.cmp th,.cmp td{padding:12px 14px;border-bottom:1px solid #E3EAF2;text-align:left}
+.cmp th{background:var(--navy);color:#fff;font-weight:800}
+.tbl{overflow-x:auto;border-radius:14px;border:1px solid #E3EAF2}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;counter-reset:s}
+.steps div{background:#fff;border-radius:14px;padding:20px;border-top:4px solid var(--cyan)}
+.steps div::before{counter-increment:s;content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--cyan);color:#fff;font-weight:900;align-items:center;justify-content:center;margin-bottom:8px}
+.steps h3{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:4px}.steps p{font-size:14px;color:var(--muted)}
+form.f{background:#fff;border:1px solid #E3EAF2;border-radius:16px;padding:24px;display:grid;gap:14px;max-width:640px}
+.f label{font-weight:800;font-size:14px;color:var(--navy);display:grid;gap:6px}
+.f input,.f select,.f textarea{font:inherit;font-size:16px;padding:12px 14px;border:1px solid #C9D5E3;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+.f .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f .err{color:#B3261E;font-size:14px;display:none}
+.f .alt{font-size:14px;color:var(--muted);text-align:center}.f .alt a{color:#128C4A;font-weight:800}
+details{background:#fff;border:1px solid #E3EAF2;border-radius:12px;padding:16px 18px;margin-bottom:10px}
+summary{font-weight:800;color:var(--navy);cursor:pointer}details p{color:var(--muted);font-size:15px;margin-top:8px}
+@media(max-width:600px){.f .row{grid-template-columns:1fr}}
+"""
+
+CLIMA_OPTS = [
+    ("Bomba de calor", "Eléctrica, bajo consumo", "4.700.000",
+     ["Llega a ~36 °C en unos 5 días", "Temporada de octubre a abril", "Bajo consumo eléctrico"]),
+    ("Climatización solar", "Sin gasto de gas ni luz", "6.400.000",
+     ["Llega a ~32 °C en unos 7 días", "Temporada de octubre a abril", "Paneles en el techo"]),
+    ("Caldera a gas", "Pileta todo el año", "7.200.000",
+     ["Llega a ~42 °C en unas 24 horas", "Uso los 12 meses", "La más rápida"]),
+]
+
+CLIMA_FAQ = [
+    ("¿Sirve para mi pileta?", "Sí: se instala en piletas de fibra, hormigón o lona. Consultanos si podés usar la bomba y el filtro que ya tenés."),
+    ("¿Hace falta una visita?", "En 9 de cada 10 casos no: con las medidas y unas fotos te pasamos el presupuesto el mismo día."),
+    ("¿Cuánto tarda la instalación?", "Entre 7 y 10 días desde que confirmás con la seña del 50%."),
+    ("¿Qué garantía tiene?", "2 años de garantía de fábrica."),
+    ("¿De qué depende el precio final?", "De las medidas de la pileta y de la potencia que necesite."),
+]
+
+
+def clima_page():
+    c = CLIMA
+    opts = "".join(
+        f'<div class="opt"><h3>{t}</h3><div class="price">{s}<strong>desde ${p}</strong></div>'
+        "<ul>" + "".join(f"<li>{b}</li>" for b in bl) + "</ul>"
+        f'<a class="btn" href="#consulta" onclick="elegir(\'{t}\')">Pedir presupuesto</a></div>'
+        for t, s, p, bl in CLIMA_OPTS)
+    faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in CLIMA_FAQ)
+    sel = "".join(f"<option>{t}</option>" for t, *_ in CLIMA_OPTS)
+    tag = c["gtag"]
+    js = (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={tag}"></script>'
+        "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
+        f"gtag('js',new Date());gtag('config','{tag}');window.CONV='{c['conv']}';"
+        "(function(){var q=new URLSearchParams(location.search),o=q.get('o'),r=null;"
+        "if(o==='b')r='CB';else if(o==='d')r='CD';else if(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))r='CG';"
+        "try{if(r)sessionStorage.setItem('pk_ref',r);r=r||sessionStorage.getItem('pk_ref')}catch(e){}"
+        "window.REF=r||'CW'})();"
+        f"var WA='{c['wa']}';"
+        "function wa(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t+'\\n(Ref. '+window.REF+')')}"
+        "function elegir(t){var s=document.getElementById('sistema');if(s)s.value=t}"
+        "function directo(a){a.href=wa('Hola Pensok, quiero consultar por climatización de pileta');"
+        "try{gtag('event','click_whatsapp_directo',{local:'climatizacion',ref:window.REF})}catch(e){}}"
+        "function enviar(ev){ev.preventDefault();var f=ev.target,g=function(n){return f.elements[n].value.trim()};"
+        "var n=g('nombre'),s=g('sistema'),l=g('localidad'),m=g('medidas'),k=g('comentarios');"
+        "var e=document.getElementById('err');if(!n||!l||!m){e.style.display='block';return false}e.style.display='none';"
+        "var t='Hola Pensok, quiero presupuesto de climatización.\\nNombre: '+n+'\\nSistema: '+s+'\\nLocalidad: '+l+'\\nMedidas: '+m+(k?'\\nComentarios: '+k:'');"
+        "try{if(window.CONV)gtag('event','conversion',{send_to:window.CONV});gtag('event','formulario_climatizacion',{ref:window.REF})}catch(x){}"
+        "setTimeout(function(){location.href=wa(t)},250);return false}"
+        "</script>")
+    wa_ic = WA_SVG.replace('<svg', '<svg style="width:20px;height:20px;fill:#fff"')
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Climatización de piletas en Pilar | Bomba de calor, solar y caldera · Pensok</title>
+<meta name="description" content="Climatizá tu pileta en Pilar y zona norte: bomba de calor, solar o caldera a gas, con instalación incluida. Presupuesto el mismo día por WhatsApp.">
+<link rel="icon" href="/img/logo-pensok.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+{js}
+<style>{CSS}{CLIMA_CSS}</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<img src="/img/logo-pensok.png" alt="Pensok">
+<a class="btn btn-wa" href="#consulta">{wa_ic}<span>Pedir presupuesto</span></a>
+</div></header>
+
+<section class="hero hero-c"><div class="wrap">
+<div class="tag">Pilar y zona norte · Instalación incluida</div>
+<h1>Pileta climatizada <span>desde octubre hasta abril</span></h1>
+<p>Bomba de calor, solar o caldera a gas. Mandanos las medidas y te pasamos el presupuesto el mismo día por WhatsApp.</p>
+<div class="hero-btns">
+<a class="btn btn-wa" href="#consulta">{wa_ic} Pedir presupuesto</a>
+<a class="btn btn-ghost" href="#opciones">Ver opciones</a>
+</div>
+<div class="facts"><div><strong>Hasta 36 °C</strong>con bomba de calor</div><div><strong>7 a 10 días</strong>de instalación</div><div><strong>2 años</strong>de garantía</div></div>
+</div></section>
+
+<section id="opciones"><div class="wrap">
+<div class="eyebrow">Opciones</div>
+<h2>Elegí cómo climatizar tu pileta</h2>
+<p class="lead">Precios de referencia de contado, con instalación incluida.</p>
+<div class="opts">{opts}</div>
+<p class="note">El precio final depende de las medidas de la pileta y de la potencia que necesite.</p>
+</div></section>
+
+<section class="bg"><div class="wrap">
+<div class="eyebrow">Comparativa</div>
+<h2>¿Cuál te conviene?</h2>
+<div class="tbl"><table class="cmp"><tr><th></th><th>Bomba de calor</th><th>Solar</th><th>Caldera a gas</th></tr>
+<tr><td><b>Temperatura</b></td><td>~36 °C</td><td>~32 °C</td><td>~42 °C</td></tr>
+<tr><td><b>Tiempo para calentar</b></td><td>~5 días</td><td>~7 días</td><td>~24 horas</td></tr>
+<tr><td><b>Temporada</b></td><td>Octubre a abril</td><td>Octubre a abril</td><td>Todo el año</td></tr>
+<tr><td><b>Consumo</b></td><td>Electricidad (bajo)</td><td>Sin consumo</td><td>Gas</td></tr></table></div>
+</div></section>
+
+<section><div class="wrap">
+<div class="eyebrow">Cómo es</div>
+<h2>De la consulta a la pileta caliente</h2>
+<div class="steps">
+<div><h3>Consultás</h3><p>Nos mandás las medidas y la localidad por WhatsApp.</p></div>
+<div><h3>Presupuesto</h3><p>Te lo pasamos el mismo día, casi siempre sin visita.</p></div>
+<div><h3>Confirmás</h3><p>Con una seña del 50%.</p></div>
+<div><h3>Instalamos</h3><p>En 7 a 10 días, con 2 años de garantía.</p></div>
+</div></div></section>
+
+<section id="consulta" class="bg"><div class="wrap">
+<div class="eyebrow">Presupuesto</div>
+<h2>Pedí tu presupuesto</h2>
+<p class="lead">Completá los datos y se abre WhatsApp con tu consulta lista para enviar.</p>
+<form class="f" onsubmit="return enviar(event)">
+<label>Nombre<input name="nombre" autocomplete="name" required></label>
+<label>Sistema<select name="sistema" id="sistema">{sel}<option selected>No sé, asesorame</option></select></label>
+<div class="row"><label>Localidad<input name="localidad" placeholder="Ej.: Pilar, Del Viso" required></label>
+<label>Medidas de la pileta<input name="medidas" placeholder="Ej.: 8 x 4 m" required></label></div>
+<label>Comentarios (opcional)<textarea name="comentarios" rows="3"></textarea></label>
+<p class="err" id="err">Completá nombre, localidad y medidas.</p>
+<button class="btn btn-wa" type="submit">{wa_ic} Enviar consulta por WhatsApp</button>
+<p class="alt">¿Preferís escribir directo? <a href="#" target="_blank" rel="noopener" onclick="directo(this)">WhatsApp {c['wa_display']}</a></p>
+</form>
+</div></section>
+
+<section><div class="wrap">
+<div class="eyebrow">Preguntas frecuentes</div>
+<h2>Lo que más nos consultan</h2>
+{faq}
+</div></section>
+
+<section class="cta"><div class="wrap">
+<h2>¿Querés la pileta lista para el verano?</h2>
+<p>Pasá por el local de Pilar (Granadero Juan Mateo Gelves 1126) o pedí tu presupuesto online.</p>
+<a class="btn btn-wa" href="#consulta">{wa_ic} Pedir presupuesto</a>
+</div></section>
+
+<footer><div class="wrap"><span>Pensok · Granadero Juan Mateo Gelves 1126, Pilar</span><span>Instagram @pensok.piletas</span></div></footer>
+<a class="float" aria-label="Pedir presupuesto" href="#consulta">{WA_SVG}</a>
+</body>
+</html>
+"""
+
+
 for name, cfg in [("caamano", caamano), ("temporada", temporada)]:
     os.makedirs(name, exist_ok=True)
     open(f"{name}/index.html", "w").write(page(cfg))
+os.makedirs("climatizacion", exist_ok=True)
+open("climatizacion/index.html", "w").write(clima_page())
 open("index.html", "w").write(INDEX)
 print("ok")
