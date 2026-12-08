@@ -274,7 +274,7 @@ a{display:block;background:#fff;border:1px solid #E3EAF2;border-radius:14px;padd
 CLIMA = dict(
     wa="5491170645115", wa_display="11 7064-5115",
     gtag="AW-16866458233",
-    conv="",  # send_to de "Consulta climatización - WhatsApp y formulario" (completar antes de publicar)
+    conv="AW-16866458233/7khYCIiliK0dEPn0xuo-",  # send_to de "Consulta climatización - WhatsApp y formulario"
 )
 
 CLIMA_CSS = """
